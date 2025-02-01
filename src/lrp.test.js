@@ -4,12 +4,11 @@ import { expect } from "expect";
 
 import * as lrp from "./lrp.js";
 
+const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
+
 describe("algorithm 1 - generatePlaintexts", async () => {
 	// test vectors derived from section 3.1
-	const k = Buffer.from(
-		"56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0".replaceAll("-", ""),
-		"hex",
-	);
+	const k = hex("3A-92-AA-06-40-F2-6A-E9-2F-81-99-36-52-F0-05-18");
 
 	it("smoke test", async () => {
 		const actual = lrp.generatePlaintexts(k);

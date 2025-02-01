@@ -99,10 +99,13 @@ const lower = Buffer.alloc(blockSize, 0xaa);
  * @see Section 2.1.1.1, Algorithm 1
  */
 export function generatePlaintexts(key) {
-	const plaintexts = new Array(blockSize);
+	const m = 4;
+	const numberOfKeys = 1 << m;
+	const plaintexts = new Array(numberOfKeys);
 
-	let h = encryptAesBlock(key, upper);
-	for (let i = 0; i < blockSize; ++i) {
+	let h = key;
+	h = encryptAesBlock(h, upper);
+	for (let i = 0; i < numberOfKeys; ++i) {
 		plaintexts[i] = encryptAesBlock(h, lower);
 		h = encryptAesBlock(h, upper);
 	}
