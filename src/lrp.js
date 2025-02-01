@@ -44,9 +44,10 @@ function encryptBlock(key, block, counter, counterSize) {
  * @see Section 2.2.1, Algorithm 3
  */
 export function evalLRP(key, pieces, final) {
+	const plaintexts = generatePlaintexts(key);
 	let y = key;
 	for (let i = 0; i < pieces.length; ++i) {
-		const p = getPlaintext(pieces[i]);
+		const p = plaintexts[pieces[i]];
 		y = encryptAesBlock(y, p);
 	}
 
