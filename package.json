@@ -1,0 +1,24 @@
+{
+  "name": "lrp",
+  "version": "1.0.0",
+  "description": "A pure Node.js implementation of Leakage Resilient Primitive (LRP) encryption according to AN12304.",
+  "author": "Niklas Mollenhauer",
+  "license": "MIT",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "ci": "biome ci ./src",
+    "lint": "biome lint ./src",
+    "format": "biome format --write ./src && biome lint --write ./src && biome check --write ./src"
+    },
+  "keywords": [
+    "lrp",
+    "encryption",
+    "AN12304",
+    "nxp"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4"
+  }
+}
