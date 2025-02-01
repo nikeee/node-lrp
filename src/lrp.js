@@ -98,7 +98,7 @@ const lower = Buffer.alloc(blockSize, 0xaa);
  *
  * @see Section 2.1.1.1, Algorithm 1
  */
-function generatePlaintexts(key) {
+export function generatePlaintexts(key) {
 	const plaintexts = new Array(blockSize);
 
 	let h = encryptAesBlock(key, upper);
@@ -116,7 +116,7 @@ function generatePlaintexts(key) {
  *
  * @see Section 2.1.1.2, Algorithm 2
  */
-function generateUpdatedKeys(q, key) {
+export function generateUpdatedKeys(q, key) {
 	const keys = new Array(blockSize);
 	let h = encryptAesBlock(key, lower);
 	for (let i = 0; i < q; ++i) {

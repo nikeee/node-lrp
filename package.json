@@ -14,12 +14,14 @@
   },
   "keywords": [
     "lrp",
+    "lricb",
     "encryption",
     "AN12304",
     "nxp"
   ],
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@types/node": "^22.13.0"
+    "@types/node": "^22.13.0",
+    "expect": "^29.7.0"
   }
 }
