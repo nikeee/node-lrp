@@ -6,13 +6,12 @@ import * as lrp from "./lrp.js";
 
 const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
 
-describe("algorithm 1 - generatePlaintexts", async () => {
-	// test vectors derived from section 3.1
-	const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
+// test vectors derived from section 3.1
+const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
 
+describe("algorithm 1 - generatePlaintexts", async () => {
 	it("matches test vectors", async () => {
 		const actual = lrp.generatePlaintexts(baseKey);
-
 		expect(actual).toStrictEqual([
 			hex("AC-20-D3-9F-53-41-FE-98-DF-CA-21-DA-86-BA-79-14"),
 			hex("90-7D-A0-3D-67-24-49-16-69-15-E4-56-3E-08-9D-6D"),
@@ -33,5 +32,14 @@ describe("algorithm 1 - generatePlaintexts", async () => {
 		]);
 	});
 });
-describe("algorithm 2 - generateUpdatedKeys", async () => {});
+describe("algorithm 2 - generateUpdatedKeys", async () => {
+	it("matches test vectors", async () => {
+		const actual = lrp.generateUpdatedKeys(3, baseKey);
+		expect(actual).toStrictEqual([
+			hex("16-3D-14-ED-24-ED-93-53-73-56-8E-C5-21-E9-6C-F4"),
+			hex("1C-51-9C-00-02-08-B9-5A-39-A6-5D-B0-58-32-71-88"),
+			hex("FE-30-AB-50-46-7E-61-78-3B-FE-6B-5E-05-60-16-0E"),
+		]);
+	});
+});
 describe("algorithm 3 - evalLRP", async () => {});

@@ -120,7 +120,7 @@ export function generatePlaintexts(key) {
  * @see Section 2.1.1.2, Algorithm 2
  */
 export function generateUpdatedKeys(q, key) {
-	const keys = new Array(blockSize);
+	const keys = new Array(q);
 	let h = encryptAesBlock(key, lower);
 	for (let i = 0; i < q; ++i) {
 		keys[i] = encryptAesBlock(h, lower);
