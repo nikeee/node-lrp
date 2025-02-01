@@ -8,12 +8,29 @@ const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
 
 describe("algorithm 1 - generatePlaintexts", async () => {
 	// test vectors derived from section 3.1
-	const k = hex("3A-92-AA-06-40-F2-6A-E9-2F-81-99-36-52-F0-05-18");
+	const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
 
-	it("smoke test", async () => {
-		const actual = lrp.generatePlaintexts(k);
-		expect(actual).not.toBe(null);
-		expect(actual).not.toBe(undefined);
+	it("matches test vectors", async () => {
+		const actual = lrp.generatePlaintexts(baseKey);
+
+		expect(actual).toStrictEqual([
+			hex("AC-20-D3-9F-53-41-FE-98-DF-CA-21-DA-86-BA-79-14"),
+			hex("90-7D-A0-3D-67-24-49-16-69-15-E4-56-3E-08-9D-6D"),
+			hex("92-FA-A8-B8-78-CC-D5-0C-63-13-DB-59-09-9D-CC-E8"),
+			hex("37-2F-A1-3D-D4-3E-FD-41-98-59-DC-BC-FC-EF-FB-F8"),
+			hex("5F-E2-E4-68-95-8B-6B-05-C8-A0-34-F3-38-23-CF-1B"),
+			hex("AB-75-E2-FA-6D-CC-BA-A0-4E-85-D0-7F-B9-4E-ED-28"),
+			hex("AC-05-BC-DA-C4-4B-14-BF-FD-F8-90-74-98-69-53-89"),
+			hex("0A-F9-75-ED-75-29-42-D7-56-A8-A9-7C-78-C0-9C-D8"),
+			hex("4F-58-AF-B5-7C-AD-5F-E1-6C-03-3F-9D-F5-B5-B3-FE"),
+			hex("56-98-D7-B5-F5-95-66-14-D5-7B-5A-18-B9-B8-81-0E"),
+			hex("5A-C8-CF-BA-77-F7-C6-A6-13-48-AF-B9-2B-11-95-CA"),
+			hex("01-2D-66-10-89-16-E2-9A-86-E8-81-46-A1-04-7D-3A"),
+			hex("25-F8-F9-25-46-DB-A8-65-11-91-46-FC-9B-26-0B-CA"),
+			hex("BE-9E-E4-4F-C4-2D-8C-73-C6-5E-2B-6D-0B-24-54-EB"),
+			hex("37-D7-34-A5-1C-07-6E-B8-03-BD-53-0E-17-EB-87-DC"),
+			hex("71-B4-44-AF-25-7A-93-21-53-11-D7-58-DD-33-32-47"),
+		]);
 	});
 });
 describe("algorithm 2 - generateUpdatedKeys", async () => {});
