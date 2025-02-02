@@ -1,3 +1,4 @@
+// @ts-check
 import { evalLRP } from "./lrp.js";
 
 const blockSize = 16;
@@ -6,7 +7,7 @@ const blockSize = 16;
  * @param {Buffer} kPrime
  * @param {ReadonlyArray<Buffer>} plaintexts
  * @param {Buffer} data
- * @returns {ReadonlyArray<Buffer>}
+ * @returns {Buffer}
  *
  * @see Section 2.4.1, Algorithm 6
  */
@@ -15,8 +16,7 @@ export function lrpCmac(kPrime, plaintexts, data) {
 
 	const wholeBlockCount = (data.byteLength / blockSize) | 0;
 
-	// TODO: Check bounds
-	for (let blockIndex = 0; blockIndex < wholeBlockCount; ++blockIndex) {
+	for (let blockIndex = 0; blockIndex < wholeBlockCount - 1; ++blockIndex) {
 		const block = data.subarray(
 			blockIndex * blockSize,
 			(blockIndex + 1) * blockSize,
@@ -25,6 +25,12 @@ export function lrpCmac(kPrime, plaintexts, data) {
 		y = xor(y, block);
 		y = evalLRP(kPrime, plaintexts, y, true);
 	}
+
+	const lastBlockIndex = wholeBlockCount - 1;
+	const lastBlock = data.subarray(
+		lastBlockIndex * blockSize,
+		(lastBlockIndex + 1) * blockSize,
+	);
 
 	// TODO: xor over last bock
 	// TODO: Fill rest with 0x00
