@@ -28,10 +28,7 @@ function encryptBlock(key, block, counter) {
 			`\`block\` must be exaclty one block size (${blockSize} bytes) wide.`,
 		);
 	}
-
-	const nibbles = createCounterNibbles(counter, counterSize);
-	const y = evalLRP(key, nibbles, true);
-	return encryptAesBlock(y, block);
+	throw new Error("Not implemented");
 }
 
 /**
