@@ -165,17 +165,13 @@ describe("algorithm 4 - LRICB", async () => {
 
 describe("algorithm 6 - CMAC", async () => {
 	for (let testIndex = 0; testIndex < testData.cmac.length; ++testIndex) {
-		await skip(
-			`matches test vector ${testIndex}`,
-			() => {
-				const tv = testData.cmac[testIndex];
-				const key = hex(tv.key);
-				const kx = hex(tv.Kx);
-				const message = hex(tv.message);
-				const actual = null;
-				expect(actual).toStrictEqual(hex(tv.mac));
-			},
-			{ todo: true },
-		);
+		await skip(`matches test vector ${testIndex}`, { todo: true }, () => {
+			const tv = testData.cmac[testIndex];
+			const key = hex(tv.key);
+			const kx = hex(tv.Kx);
+			const message = hex(tv.message);
+			const actual = null;
+			expect(actual).toStrictEqual(hex(tv.mac));
+		});
 	}
 });
