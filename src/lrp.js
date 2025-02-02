@@ -4,31 +4,38 @@ import * as crypto from "node:crypto";
 const blockSize = 16;
 
 /**
- * @param {string} value
- * @param {"hex"} encoding Only hex is supported.
+ * @typedef {{
+ *   value: bigint,
+ *   widthInNibbles: number,
+ * }} NibbleNumber
+ */
+
+/**
+ * @param {NibbleNumber} value
  * @returns {ReadonlyArray<number>}
  */
-export function parseNibbleArray(value, encoding) {
+export function deriveNibbleArray({ value, widthInNibbles }) {
+	const res = new Array(widthInNibbles);
+	for (let i = res.length - 1; i >= 0; --i) {
+		res[i] = Number(value & 0b1111n);
+		value >>= 4n;
+	}
+	return res;
+}
+
+/**
+ * @param {string} value
+ * @param {"hex"} encoding Only hex is supported.
+ * @returns {NibbleNumber}
+ */
+export function parseNibbleNumber(value, encoding) {
 	if (encoding !== "hex") {
 		throw new Error('Only "hex" encoding is supported.');
 	}
-
-	if (value.length % 2 === 0) {
-		const bytes = Buffer.from(value, "hex");
-		const nibbles = new Array(bytes.byteLength * 2);
-		for (let i = 0; i < bytes.byteLength; ++i) {
-			const offset = i * 2;
-			nibbles[offset] = (bytes[i] >> 4) & 0b1111;
-			nibbles[offset + 1] = bytes[i] & 0b1111;
-		}
-		return nibbles;
-	}
-
-	const res = new Array(value.length);
-	for (let i = value.length - 1; i >= 0; --i) {
-		res[i] = Number.parseInt(value[i], 16);
-	}
-	return res;
+	return {
+		value: BigInt(`0x${value}`),
+		widthInNibbles: value.length,
+	};
 }
 
 /**

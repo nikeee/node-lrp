@@ -49,14 +49,13 @@ describe("algorithm 2 - generateUpdatedKeys", async () => {
 
 describe("algorithm 3 - evalLRP", async () => {
 	it("should correctly extract nibbles 0", async () => {
-		const actual = lrp.parseNibbleArray("1359", "hex");
+		const actual = lrp.deriveNibbleArray(lrp.parseNibbleNumber("1359", "hex"));
 		expect(actual).toStrictEqual([1, 3, 5, 9]);
 	});
 
 	it("should correctly extract nibbles 1", async () => {
-		const actual = lrp.parseNibbleArray(
-			"1F0B7C0DB12889CA436CABB78BE42F9",
-			"hex",
+		const actual = lrp.deriveNibbleArray(
+			lrp.parseNibbleNumber("1F0B7C0DB12889CA436CABB78BE42F9", "hex"),
 		);
 		expect(actual).toStrictEqual([
 			0x1, 0xf, 0x0, 0xb, 0x7, 0xc, 0x0, 0xd, 0xb, 0x1, 0x2, 0x8, 0x8, 0x9, 0xc,
@@ -66,7 +65,9 @@ describe("algorithm 3 - evalLRP", async () => {
 	});
 
 	it("should correctly extract nibbles 2", async () => {
-		const actual = lrp.parseNibbleArray("0CACAE327B04E870A3151E967", "hex");
+		const actual = lrp.deriveNibbleArray(
+			lrp.parseNibbleNumber("0CACAE327B04E870A3151E967", "hex"),
+		);
 		expect(actual).toStrictEqual([
 			0x0, 0xc, 0xa, 0xc, 0xa, 0xe, 0x3, 0x2, 0x7, 0xb, 0x0, 0x4, 0xe, 0x8, 0x7,
 			0x0, 0xa, 0x3, 0x1, 0x5, 0x1, 0xe, 0x9, 0x6, 0x7,
@@ -74,10 +75,10 @@ describe("algorithm 3 - evalLRP", async () => {
 	});
 
 	it("should correctly extract nibbles 3", async () => {
-		const actual = lrp.parseNibbleArray(
-			"0335137B5641EFA4F176836A65F0F49",
-			"hex",
+		const actual = lrp.deriveNibbleArray(
+			lrp.parseNibbleNumber("0335137B5641EFA4F176836A65F0F49", "hex"),
 		);
+
 		expect(actual).toStrictEqual([
 			0x0, 0x3, 0x3, 0x5, 0x1, 0x3, 0x7, 0xb, 0x5, 0x6, 0x4, 0x1, 0xe, 0xf, 0xa,
 			0x4, 0xf, 0x1, 0x7, 0x6, 0x8, 0x3, 0x6, 0xa, 0x6, 0x5, 0xf, 0x0, 0xf, 0x4,
@@ -97,7 +98,7 @@ describe("algorithm 3 - evalLRP", async () => {
 		const actual = lrp.evalLRP(
 			updatedKeys[updatedKey],
 			lrp.generatePlaintexts(key),
-			lrp.parseNibbleArray(iv, "hex"),
+			lrp.deriveNibbleArray(lrp.parseNibbleNumber(iv, "hex")),
 			finalize,
 		);
 		expect(actual).toStrictEqual(
@@ -110,11 +111,11 @@ describe("algorithm 3 - evalLRP", async () => {
 			const tv = evalLRPData[testIndex];
 			const key = hex(tv.key);
 			const updatedKeys = lrp.generateUpdatedKeys(tv.updatedKey + 1, key);
-			const iv = lrp.parseNibbleArray(tv.iv, "hex");
+			const iv = lrp.parseNibbleNumber(tv.iv, "hex");
 			const actual = lrp.evalLRP(
 				updatedKeys[tv.updatedKey],
 				lrp.generatePlaintexts(key),
-				iv,
+				lrp.deriveNibbleArray(iv),
 				tv.finalize,
 			);
 			expect(actual).toStrictEqual(hex(tv.res));
