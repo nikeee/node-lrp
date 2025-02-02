@@ -33,6 +33,7 @@ describe("algorithm 1 - generatePlaintexts", async () => {
 		]);
 	});
 });
+
 describe("algorithm 2 - generateUpdatedKeys", async () => {
 	it("matches test vectors", async () => {
 		// test vectors derived from section 3.1
@@ -45,6 +46,7 @@ describe("algorithm 2 - generateUpdatedKeys", async () => {
 		]);
 	});
 });
+
 describe("algorithm 3 - evalLRP", async () => {
 	it("should correctly extract nibbles 0", async () => {
 		const actual = lrp.parseNibbleArray("1359", "hex");
@@ -104,7 +106,7 @@ describe("algorithm 3 - evalLRP", async () => {
 	});
 
 	for (let testIndex = 0; testIndex < evalLRPData.length; ++testIndex) {
-		await it(`matches test vectors ${testIndex}`, () => {
+		await it(`matches test vector ${testIndex}`, () => {
 			const tv = evalLRPData[testIndex];
 			const key = hex(tv.key);
 			const updatedKeys = lrp.generateUpdatedKeys(tv.updatedKey + 1, key);
