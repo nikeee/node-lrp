@@ -4,6 +4,8 @@ import { expect } from "expect";
 
 import * as lrp from "./lrp.js";
 
+import evalLRPData from "./lrp.test.json" with { type: "json" };
+
 const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
 
 describe("algorithm 1 - generatePlaintexts", async () => {
@@ -42,15 +44,46 @@ describe("algorithm 2 - generateUpdatedKeys", async () => {
 			hex("FE-30-AB-50-46-7E-61-78-3B-FE-6B-5E-05-60-16-0E"),
 		]);
 	});
-describe("algorithm 3 - evalLRP", async () => {
-	it("should correctly extract nibbles", async () => {
-		const actual = lrp.createIvNibbles(hex("13-59"));
-		expect(actual).toStrictEqual(hex("01-03-05-09"));
-	});
 });
 describe("algorithm 3 - evalLRP", async () => {
 	it("should correctly extract nibbles", async () => {
 		const actual = lrp.createIvNibbles(hex("13-59"));
 		expect(actual).toStrictEqual(hex("01-03-05-09"));
 	});
+
+	it("matches test vectors - base case", async () => {
+		const key = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
+
+		const updatedKeys = lrp.generateUpdatedKeys(3, key);
+
+		const iv = hex("1359");
+		const finalize = true;
+		const updatedKey = 2;
+
+		const actual = lrp.evalLRP(
+			updatedKeys[updatedKey],
+			lrp.generatePlaintexts(key),
+			lrp.createIvNibbles(iv),
+			finalize,
+		);
+		expect(actual).toStrictEqual(
+			hex("1B-A2-C0-C5-78-99-6B-C4-97-DD-18-1C-68-85-A9-DD"),
+		);
+	});
+
+	for (let testIndex = 0; testIndex < evalLRPData.length; ++testIndex) {
+		await it(`matches test vectors ${testIndex}`, () => {
+			const tv = evalLRPData[testIndex];
+			const key = hex(tv.key);
+			const updatedKeys = lrp.generateUpdatedKeys(tv.updatedKey + 1, key);
+			const iv = hex(tv.iv);
+			const actual = lrp.evalLRP(
+				updatedKeys[tv.updatedKey],
+				lrp.generatePlaintexts(key),
+				lrp.createIvNibbles(iv),
+				tv.finalize,
+			);
+			expect(actual).toStrictEqual(hex(tv.res));
+		});
+	}
 });
