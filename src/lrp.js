@@ -24,15 +24,11 @@ export function parseNibbleArray(value, encoding) {
 		return nibbles;
 	}
 
-	let n = BigInt(`0x${value}`);
-	const res = [];
-	while (n > 0n) {
-		const nibble = Number(n & 0b1111n);
-		res.push(nibble);
-		n >>= 4n;
+	const res = new Array(value.length);
+	for (let i = value.length - 1; i >= 0; --i) {
+		res[i] = Number.parseInt(value[i], 16);
 	}
-
-	return res.reverse();
+	return res;
 }
 
 /**
