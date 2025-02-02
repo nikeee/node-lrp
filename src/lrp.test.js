@@ -4,7 +4,7 @@ import { expect } from "expect";
 
 import * as lrp from "./lrp.js";
 
-import evalLRPData from "./lrp.test.json" with { type: "json" };
+import testData from "./lrp.test.json" with { type: "json" };
 
 const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
 
@@ -106,9 +106,9 @@ describe("algorithm 3 - evalLRP", async () => {
 		);
 	});
 
-	for (let testIndex = 0; testIndex < evalLRPData.length; ++testIndex) {
+	for (let testIndex = 0; testIndex < testData.evalLRP.length; ++testIndex) {
 		await it(`matches test vector ${testIndex}`, () => {
-			const tv = evalLRPData[testIndex];
+			const tv = testData.evalLRP[testIndex];
 			const key = hex(tv.key);
 			const updatedKeys = lrp.generateUpdatedKeys(tv.updatedKey + 1, key);
 			const iv = lrp.parseNibbleNumber(tv.iv, "hex");
@@ -124,7 +124,7 @@ describe("algorithm 3 - evalLRP", async () => {
 });
 
 describe("algorithm 4 - LRICB", async () => {
-	it("should match test vector", async () => {
+	it("should match test vector - base case", async () => {
 		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
 
 		const updatedKeys = lrp.generateUpdatedKeys(3, key);
@@ -146,4 +146,19 @@ describe("algorithm 4 - LRICB", async () => {
 			hex("FCBBACAA4F29182464F99DE41085266F480E863E487BAAF687B43ED1ECE0D623"),
 		);
 	});
+
+	for (let testIndex = 0; testIndex < testData.LRICB.length; ++testIndex) {
+		await it(`matches test vector ${testIndex}`, () => {
+			const tv = testData.LRICB[testIndex];
+			const key = hex(tv.key);
+			const actual = lrp.encrypt(
+				lrp.generateUpdatedKeys(1, key)[0],
+				hex(tv.pt),
+				lrp.generatePlaintexts(key),
+				lrp.parseNibbleNumber(tv.iv, "hex"),
+				tv.addPadding,
+			);
+			expect(actual).toStrictEqual(hex(tv.ct));
+		});
+	}
 });

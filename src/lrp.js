@@ -68,10 +68,6 @@ function encryptBlock(kPrime, plaintexts, block, counter) {
  * @remarks Section 2.3.1, Algorithm 4
  */
 export function encrypt(kPrime, data, plaintexts, counter, addPadding) {
-	if (data.length === 0) {
-		return Buffer.alloc(0);
-	}
-
 	let dataToEncrypt = data;
 
 	if (addPadding) {
@@ -200,4 +196,23 @@ export function generateUpdatedKeys(q, key) {
 		h = encryptAesBlock(h, upper);
 	}
 	return keys;
+}
+
+/**
+ * @param {boolean} pad
+ */
+function createCipher(pad) {
+	return {
+		update,
+		final,
+	};
+
+	/**
+	 * @param {boolean} data
+	 */
+	function update(data) {}
+	/**
+	 * @param {boolean} data
+	 */
+	function final(data) {}
 }
