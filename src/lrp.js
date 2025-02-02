@@ -10,7 +10,7 @@ const blockSize = 16;
 export function createIvNibbles(iv) {
 	const nibbles = Buffer.allocUnsafe(iv.byteLength * 2);
 	for (let i = 0; i < iv.byteLength; ++i) {
-        const offset = i * 2;
+		const offset = i * 2;
 		nibbles[offset] = (iv[i] >> 4) & 0b1111;
 		nibbles[offset + 1] = iv[i] & 0b1111;
 	}
@@ -20,10 +20,9 @@ export function createIvNibbles(iv) {
 /**
  * @param {Buffer} key
  * @param {Buffer} block
- * @param {number} counter
- * @param {number} counterSize
+ * @param {Buffer} counter
  */
-function encryptBlock(key, block, counter, counterSize) {
+function encryptBlock(key, block, counter) {
 	if (block.byteLength !== blockSize) {
 		throw new Error(
 			`\`block\` must be exaclty one block size (${blockSize} bytes) wide.`,
@@ -37,16 +36,16 @@ function encryptBlock(key, block, counter, counterSize) {
 
 /**
  * @param {Buffer} key
- * @param {Buffer} pieces
+ * @param {ReadonlyArray<Buffer>} plaintexts
+ * @param {Buffer} x Contains nibbles of what was valled `IV` or `counter` in some places
  * @param {boolean} final
  *
  * @see Section 2.2.1, Algorithm 3
  */
-export function evalLRP(key, pieces, final) {
-	const plaintexts = generatePlaintexts(key);
+export function evalLRP(key, plaintexts, x, final) {
 	let y = key;
-	for (let i = 0; i < pieces.length; ++i) {
-		const p = plaintexts[pieces[i]];
+	for (let i = 0; i < x.length; ++i) {
+		const p = plaintexts[x[i]];
 		y = encryptAesBlock(y, p);
 	}
 
