@@ -57,11 +57,17 @@ function encryptBlock(kPrime, plaintexts, block, counter) {
 }
 
 /**
+ * @param {Buffer} kPrime
  * @param {Buffer} data
+ * @param {ReadonlyArray<Buffer>} plaintexts
  * @param {NibbleNumber} counter
  * @param {boolean} addPadding
+ *
+ * @returns {Buffer}
+ *
+ * @remarks Section 2.3.1, Algorithm 4
  */
-function encrypt(data, counter, addPadding) {
+export function encrypt(kPrime, data, plaintexts, counter, addPadding) {
 	if (data.length === 0) {
 		return Buffer.alloc(0);
 	}
@@ -84,16 +90,22 @@ function encrypt(data, counter, addPadding) {
 	}
 
 	const blockCount = (dataToEncrypt.length / blockSize) | 0;
+
+	const result = [];
+
 	for (let blockIndex = 0; blockIndex < blockCount; ++blockIndex) {
-		const kPrime = Buffer.alloc(16); // TODO
-		const block = data.subarray(
+		const block = dataToEncrypt.subarray(
 			blockIndex * blockSize,
 			(blockIndex + 1) * blockSize,
 		);
 
-		encryptBlock(kPrime, null /* TODO */, block, counter);
+		const ciphertext = encryptBlock(kPrime, plaintexts, block, counter);
 		++counter.value;
+
+		result.push(ciphertext);
 	}
+
+	return Buffer.concat(result);
 }
 
 /**

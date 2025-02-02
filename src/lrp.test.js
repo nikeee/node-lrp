@@ -123,4 +123,27 @@ describe("algorithm 3 - evalLRP", async () => {
 	}
 });
 
-describe("algorithm 4", async () => {});
+describe("algorithm 4 - LRICB", async () => {
+	it("should match test vector", async () => {
+		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
+
+		const updatedKeys = lrp.generateUpdatedKeys(3, key);
+
+		const iv = "C3315DBF";
+		const addPadding = true;
+		const updatedKey = 0;
+
+		const pt = hex("012D7F1653CAF6503C6AB0C1010E8CB0");
+
+		const actual = lrp.encrypt(
+			updatedKeys[updatedKey],
+			pt,
+			lrp.generatePlaintexts(key),
+			lrp.parseNibbleNumber(iv, "hex"),
+			addPadding,
+		);
+		expect(actual).toStrictEqual(
+			hex("FCBBACAA4F29182464F99DE41085266F480E863E487BAAF687B43ED1ECE0D623"),
+		);
+	});
+});
