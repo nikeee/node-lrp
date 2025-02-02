@@ -2,7 +2,7 @@
     "explorer.fileNesting.enabled": true,
     "explorer.fileNesting.patterns": {
       "package.json": "package-lock.json, .npmrc, yarn.lock, .yarnrc",
-      "*.js": "$(capture).test.js"
+      "*.js": "$(capture).test.js,$(capture).test.json"
     },
     "editor.formatOnSaveMode": "modificationsIfAvailable",
     "[javascript]": {

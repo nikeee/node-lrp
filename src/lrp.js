@@ -4,17 +4,35 @@ import * as crypto from "node:crypto";
 const blockSize = 16;
 
 /**
- * @param {Buffer} iv
- * @returns {Buffer}
+ * @param {string} value
+ * @param {"hex"} encoding Only hex is supported.
+ * @returns {ReadonlyArray<number>}
  */
-export function createIvNibbles(iv) {
-	const nibbles = Buffer.allocUnsafe(iv.byteLength * 2);
-	for (let i = 0; i < iv.byteLength; ++i) {
-		const offset = i * 2;
-		nibbles[offset] = (iv[i] >> 4) & 0b1111;
-		nibbles[offset + 1] = iv[i] & 0b1111;
+export function parseNibbleArray(value, encoding) {
+	if (encoding !== "hex") {
+		throw new Error('Only "hex" encoding is supported.');
 	}
-	return nibbles;
+
+	if (value.length % 2 === 0) {
+		const bytes = Buffer.from(value, "hex");
+		const nibbles = new Array(bytes.byteLength * 2);
+		for (let i = 0; i < bytes.byteLength; ++i) {
+			const offset = i * 2;
+			nibbles[offset] = (bytes[i] >> 4) & 0b1111;
+			nibbles[offset + 1] = bytes[i] & 0b1111;
+		}
+		return nibbles;
+	}
+
+	let n = BigInt(`0x${value}`);
+	const res = [];
+	while (n > 0n) {
+		const nibble = Number(n & 0b1111n);
+		res.push(nibble);
+		n >>= 4n;
+	}
+
+	return res.reverse();
 }
 
 /**
@@ -34,7 +52,7 @@ function encryptBlock(key, block, counter) {
 /**
  * @param {Buffer} key
  * @param {ReadonlyArray<Buffer>} plaintexts
- * @param {Buffer} x Contains nibbles of what was valled `IV` or `counter` in some places
+ * @param {number[]} x Contains nibbles of what was valled `IV` or `counter` in some places
  * @param {boolean} final
  *
  * @see Section 2.2.1, Algorithm 3
