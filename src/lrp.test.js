@@ -6,11 +6,10 @@ import * as lrp from "./lrp.js";
 
 const hex = s => Buffer.from(s.replaceAll("-", ""), "hex");
 
-// test vectors derived from section 3.1
-const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
-
 describe("algorithm 1 - generatePlaintexts", async () => {
 	it("matches test vectors", async () => {
+		// test vectors derived from section 3.1
+		const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
 		const actual = lrp.generatePlaintexts(baseKey);
 		expect(actual).toStrictEqual([
 			hex("AC-20-D3-9F-53-41-FE-98-DF-CA-21-DA-86-BA-79-14"),
@@ -34,6 +33,8 @@ describe("algorithm 1 - generatePlaintexts", async () => {
 });
 describe("algorithm 2 - generateUpdatedKeys", async () => {
 	it("matches test vectors", async () => {
+		// test vectors derived from section 3.1
+		const baseKey = hex("56-78-26-B8-DA-8E-76-84-32-A9-54-8D-BE-4A-A3-A0");
 		const actual = lrp.generateUpdatedKeys(3, baseKey);
 		expect(actual).toStrictEqual([
 			hex("16-3D-14-ED-24-ED-93-53-73-56-8E-C5-21-E9-6C-F4"),
@@ -41,5 +42,15 @@ describe("algorithm 2 - generateUpdatedKeys", async () => {
 			hex("FE-30-AB-50-46-7E-61-78-3B-FE-6B-5E-05-60-16-0E"),
 		]);
 	});
+describe("algorithm 3 - evalLRP", async () => {
+	it("should correctly extract nibbles", async () => {
+		const actual = lrp.createIvNibbles(hex("13-59"));
+		expect(actual).toStrictEqual(hex("01-03-05-09"));
+	});
 });
-describe("algorithm 3 - evalLRP", async () => {});
+describe("algorithm 3 - evalLRP", async () => {
+	it("should correctly extract nibbles", async () => {
+		const actual = lrp.createIvNibbles(hex("13-59"));
+		expect(actual).toStrictEqual(hex("01-03-05-09"));
+	});
+});

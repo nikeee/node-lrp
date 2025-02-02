@@ -4,16 +4,15 @@ import * as crypto from "node:crypto";
 const blockSize = 16;
 
 /**
- * @param {number} counter
- * @param {number} counterSize
+ * @param {Buffer} iv
  * @returns {Buffer}
  */
-function createCounterNibbles(counter, counterSize) {
-	let c = counter;
-	const nibbles = Buffer.allocUnsafe(counterSize);
-	for (let i = counterSize - 1; i >= 0; --i) {
-		nibbles[i] = counter & 0b1111;
-		c >>= 4;
+export function createIvNibbles(iv) {
+	const nibbles = Buffer.allocUnsafe(iv.byteLength * 2);
+	for (let i = 0; i < iv.byteLength; ++i) {
+        const offset = i * 2;
+		nibbles[offset] = (iv[i] >> 4) & 0b1111;
+		nibbles[offset + 1] = iv[i] & 0b1111;
 	}
 	return nibbles;
 }
