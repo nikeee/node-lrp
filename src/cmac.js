@@ -15,6 +15,23 @@ export function lrpCmac(plaintexts, data) {
 }
 
 /**
+ * @param {Buffer} a
+ * @param {Buffer} b
+ * @returns {Buffer}
+ */
+function xor(a, b) {
+	if (a.byteLength !== b.byteLength) {
+		throw new Error("a and b have to be the same length");
+	}
+
+	const res = Buffer.allocUnsafe(a.byteLength);
+	for (let i = 0; i < res.length; ++i) {
+		res[i] = (a[i] ^ b[i]) & 0xff;
+	}
+	return res;
+}
+
+/**
  * @param {Buffer} kPrime
  * @param {ReadonlyArray<Buffer>} plaintexts
  * @returns {ReadonlyArray<Buffer>}
