@@ -181,6 +181,7 @@ export function generatePlaintexts(key) {
 
 	return plaintexts;
 }
+
 /**
  * @param {number} q
  * @param {Buffer} key
