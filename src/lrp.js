@@ -52,7 +52,7 @@ function encryptBlock(key, block, counter) {
 /**
  * @param {Buffer} key
  * @param {ReadonlyArray<Buffer>} plaintexts
- * @param {number[]} x Contains nibbles of what was valled `IV` or `counter` in some places
+ * @param {ReadonlyArray<number>} x Contains nibbles of what was valled `IV` or `counter` in some places
  * @param {boolean} final
  *
  * @see Section 2.2.1, Algorithm 3
