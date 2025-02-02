@@ -39,17 +39,61 @@ export function parseNibbleNumber(value, encoding) {
 }
 
 /**
- * @param {Buffer} key
+ * @param {Buffer} kPrime
+ * @param {ReadonlyArray<Buffer>} plaintexts
+ * @param {NibbleNumber} counter
  * @param {Buffer} block
- * @param {Buffer} counter
  */
-function encryptBlock(key, block, counter) {
+function encryptBlock(kPrime, plaintexts, block, counter) {
 	if (block.byteLength !== blockSize) {
 		throw new Error(
 			`\`block\` must be exaclty one block size (${blockSize} bytes) wide.`,
 		);
 	}
-	throw new Error("Not implemented");
+
+	const x = deriveNibbleArray(counter);
+	const y = evalLRP(kPrime, plaintexts, x, true);
+	return encryptAesBlock(y, block);
+}
+
+/**
+ * @param {Buffer} data
+ * @param {NibbleNumber} counter
+ * @param {boolean} addPadding
+ */
+function encrypt(data, counter, addPadding) {
+	if (data.length === 0) {
+		return Buffer.alloc(0);
+	}
+
+	let dataToEncrypt = data;
+
+	if (addPadding) {
+		const dataToPad = Buffer.concat([data, Buffer.from([0x80])]);
+		const paddingLength = blockSize - (dataToPad.byteLength % blockSize);
+		dataToEncrypt =
+			paddingLength === blockSize
+				? dataToPad
+				: Buffer.concat([dataToPad, Buffer.alloc(paddingLength)]);
+	} else {
+		if (dataToEncrypt.byteLength % blockSize !== 0) {
+			throw new Error(
+				"`dataToEncrypt` is not a multiple of the block length and there is no padding to be applied. This can not happen.",
+			);
+		}
+	}
+
+	const blockCount = (dataToEncrypt.length / blockSize) | 0;
+	for (let blockIndex = 0; blockIndex < blockCount; ++blockIndex) {
+		const kPrime = Buffer.alloc(16); // TODO
+		const block = data.subarray(
+			blockIndex * blockSize,
+			(blockIndex + 1) * blockSize,
+		);
+
+		encryptBlock(kPrime, null /* TODO */, block, counter);
+		++counter.value;
+	}
 }
 
 /**
