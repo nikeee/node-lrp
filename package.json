@@ -21,7 +21,7 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@types/node": "^22.13.10",
+    "@types/node": "^22.13.11",
     "expect": "^29.7.0"
   }
 }
