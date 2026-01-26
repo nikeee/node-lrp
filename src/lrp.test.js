@@ -1,7 +1,8 @@
 // @ts-check
-import { describe, it, skip } from "node:test";
+import { describe, it } from "node:test";
 import { expect } from "expect";
 
+import * as cmac from "./cmac.js";
 import * as lrp from "./lrp.js";
 
 import testData from "./lrp.test.json" with { type: "json" };
@@ -163,14 +164,65 @@ describe("algorithm 4 - LRICB", async () => {
 	}
 });
 
+describe("algorithm 5 - LRICB decrypt", async () => {
+	it("should decrypt encrypted data", async () => {
+		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
+		const updatedKeys = lrp.generateUpdatedKeys(3, key);
+		const iv = "C3315DBF";
+		const pt = hex("012D7F1653CAF6503C6AB0C1010E8CB0");
+
+		// Encrypt
+		const ct = lrp.encrypt(
+			updatedKeys[0],
+			pt,
+			lrp.generatePlaintexts(key),
+			lrp.parseNibbleNumber(iv, "hex"),
+			true,
+		);
+
+		// Decrypt
+		const decrypted = lrp.decrypt(
+			updatedKeys[0],
+			ct,
+			lrp.generatePlaintexts(key),
+			lrp.parseNibbleNumber(iv, "hex"),
+			true,
+		);
+
+		expect(decrypted).toStrictEqual(pt);
+	});
+
+	for (let testIndex = 0; testIndex < testData.LRICB.length; ++testIndex) {
+		await it(`decrypt matches test vector ${testIndex}`, () => {
+			const tv = testData.LRICB[testIndex];
+			const key = hex(tv.key);
+			const ct = hex(tv.ct);
+			const expectedPt = hex(tv.pt);
+
+			const decrypted = lrp.decrypt(
+				lrp.generateUpdatedKeys(1, key)[0],
+				ct,
+				lrp.generatePlaintexts(key),
+				lrp.parseNibbleNumber(tv.iv, "hex"),
+				tv.addPadding,
+			);
+
+			expect(decrypted).toStrictEqual(expectedPt);
+		});
+	}
+});
+
 describe("algorithm 6 - CMAC", async () => {
 	for (let testIndex = 0; testIndex < testData.cmac.length; ++testIndex) {
-		await skip(`matches test vector ${testIndex}`, { todo: true }, () => {
+		await it(`matches test vector ${testIndex}`, () => {
 			const tv = testData.cmac[testIndex];
 			const key = hex(tv.key);
-			const kx = hex(tv.Kx);
 			const message = hex(tv.message);
-			const actual = null;
+
+			const plaintexts = lrp.generatePlaintexts(key);
+			const updatedKeys = lrp.generateUpdatedKeys(1, key);
+
+			const actual = cmac.lrpCmac(updatedKeys[0], plaintexts, message);
 			expect(actual).toStrictEqual(hex(tv.mac));
 		});
 	}
