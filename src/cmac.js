@@ -84,7 +84,8 @@ export function lrpCmac(kPrime, plaintexts, data) {
 	const { K1, K2 } = deriveKeys(kPrime, plaintexts);
 
 	const n = data.byteLength === 0 ? 1 : Math.ceil(data.byteLength / blockSize);
-	const lastBlockComplete = data.byteLength > 0 && data.byteLength % blockSize === 0;
+	const lastBlockComplete =
+		data.byteLength > 0 && data.byteLength % blockSize === 0;
 
 	let lastBlock = Buffer.alloc(blockSize);
 
