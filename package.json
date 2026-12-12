@@ -20,8 +20,8 @@
     "nxp"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9",
-    "@types/node": "^26.6.11",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.12",
     "expect": "^30.5.2"
   }
 }

@@ -109,6 +109,7 @@ export function encrypt(kPrime, data, plaintexts, counter, addPadding) {
  * @param {ReadonlyArray<Buffer>} plaintexts
  * @param {ReadonlyArray<number>} x Contains nibbles of what was valled `IV` or `counter` in some places
  * @param {boolean} final
+ * @returns {Buffer<ArrayBuffer>}
  *
  * @see Section 2.2.1, Algorithm 3
  */
@@ -200,20 +201,73 @@ export function generateUpdatedKeys(q, key) {
 }
 
 /**
- * @param {boolean} pad
+ * @param {Buffer} kPrime
+ * @param {ReadonlyArray<Buffer>} plaintexts
+ * @param {Buffer} block
+ * @param {NibbleNumber} counter
  */
-function createCipher(pad) {
-	return {
-		update,
-		final,
-	};
+function decryptBlock(kPrime, plaintexts, block, counter) {
+	if (block.byteLength !== blockSize) {
+		throw new Error(
+			`\`block\` must be exaclty one block size (${blockSize} bytes) wide.`,
+		);
+	}
 
-	/**
-	 * @param {boolean} data
-	 */
-	function update(data) {}
-	/**
-	 * @param {boolean} data
-	 */
-	function final(data) {}
+	const x = deriveNibbleArray(counter);
+	const y = evalLRP(kPrime, plaintexts, x, true);
+	return decryptAesBlock(y, block);
+}
+
+/**
+ * @param {Buffer} kPrime
+ * @param {Buffer} data
+ * @param {ReadonlyArray<Buffer>} plaintexts
+ * @param {NibbleNumber} counter
+ * @param {boolean} removePadding
+ *
+ * @returns {Buffer}
+ *
+ * @remarks Section 2.3.2, Algorithm 5
+ */
+export function decrypt(kPrime, data, plaintexts, counter, removePadding) {
+	if (data.byteLength % blockSize !== 0) {
+		throw new Error(
+			"`data` must be a multiple of the block length for decryption.",
+		);
+	}
+
+	const blockCount = (data.length / blockSize) | 0;
+	const result = [];
+
+	for (let blockIndex = 0; blockIndex < blockCount; ++blockIndex) {
+		const block = data.subarray(
+			blockIndex * blockSize,
+			(blockIndex + 1) * blockSize,
+		);
+
+		const plaintext = decryptBlock(kPrime, plaintexts, block, counter);
+		++counter.value;
+
+		result.push(plaintext);
+	}
+
+	let decrypted = Buffer.concat(result);
+
+	if (removePadding) {
+		// Remove padding according to Padding Method 2 of ISO/IEC 9797-1
+		// Find the 0x80 byte from the end, it has to be in the last block
+		const lastBlockStart = decrypted.length - blockSize;
+		let paddingStart = decrypted.length - 1;
+		while (paddingStart >= lastBlockStart && decrypted[paddingStart] === 0x00) {
+			paddingStart--;
+		}
+
+		if (paddingStart >= lastBlockStart && decrypted[paddingStart] === 0x80) {
+			decrypted = decrypted.subarray(0, paddingStart);
+		} else {
+			throw new Error("Invalid padding");
+		}
+	}
+
+	return decrypted;
 }
