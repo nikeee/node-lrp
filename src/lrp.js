@@ -255,13 +255,14 @@ export function decrypt(kPrime, data, plaintexts, counter, removePadding) {
 
 	if (removePadding) {
 		// Remove padding according to Padding Method 2 of ISO/IEC 9797-1
-		// Find the 0x80 byte from the end
+		// Find the 0x80 byte from the end, it has to be in the last block
+		const lastBlockStart = decrypted.length - blockSize;
 		let paddingStart = decrypted.length - 1;
-		while (paddingStart >= 0 && decrypted[paddingStart] === 0x00) {
+		while (paddingStart >= lastBlockStart && decrypted[paddingStart] === 0x00) {
 			paddingStart--;
 		}
 
-		if (paddingStart >= 0 && decrypted[paddingStart] === 0x80) {
+		if (paddingStart >= lastBlockStart && decrypted[paddingStart] === 0x80) {
 			decrypted = decrypted.subarray(0, paddingStart);
 		} else {
 			throw new Error("Invalid padding");

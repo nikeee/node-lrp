@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { expect } from "expect";
 
 import * as cmac from "./cmac.js";
+import * as api from "./index.js";
 import * as lrp from "./lrp.js";
 
 import testData from "./lrp.test.json" with { type: "json" };
@@ -192,6 +193,38 @@ describe("algorithm 5 - LRICB decrypt", async () => {
 		expect(decrypted).toStrictEqual(pt);
 	});
 
+	it("rejects padding that is longer than one block", async () => {
+		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
+		const kPrime = lrp.generateUpdatedKeys(1, key)[0];
+		const plaintexts = lrp.generatePlaintexts(key);
+		const iv = "C3315DBF";
+
+		// 0x80 sits in the second to last block, the last block is all 0x00.
+		// Padding Method 2 never produces this, the 0x80 is always in the last block.
+		const pt = Buffer.concat([
+			Buffer.alloc(15, 0x41),
+			Buffer.from([0x80]),
+			Buffer.alloc(16),
+		]);
+		const ct = lrp.encrypt(
+			kPrime,
+			pt,
+			plaintexts,
+			lrp.parseNibbleNumber(iv, "hex"),
+			false,
+		);
+
+		expect(() =>
+			lrp.decrypt(
+				kPrime,
+				ct,
+				plaintexts,
+				lrp.parseNibbleNumber(iv, "hex"),
+				true,
+			),
+		).toThrow("Invalid padding");
+	});
+
 	for (let testIndex = 0; testIndex < testData.LRICB.length; ++testIndex) {
 		await it(`decrypt matches test vector ${testIndex}`, () => {
 			const tv = testData.LRICB[testIndex];
@@ -226,4 +259,44 @@ describe("algorithm 6 - CMAC", async () => {
 			expect(actual).toStrictEqual(hex(tv.mac));
 		});
 	}
+
+	it("throws when the message is not a Buffer", async () => {
+		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
+		const plaintexts = lrp.generatePlaintexts(key);
+		const kPrime = lrp.generateUpdatedKeys(1, key)[0];
+
+		expect(() =>
+			// @ts-expect-error passing a hex string instead of a Buffer
+			cmac.lrpCmac(kPrime, plaintexts, "BBD5B85772C7"),
+		).toThrow(TypeError);
+	});
+});
+
+describe("package entry point", async () => {
+	it("exposes everything needed to encrypt and decrypt", async () => {
+		const key = hex("E0C4935FF0C254CD2CEF8FDDC32460CF");
+		const plaintexts = api.generatePlaintexts(key);
+		const kPrime = api.generateUpdatedKeys(1, key)[0];
+		const pt = hex("012D7F1653CAF6503C6AB0C1010E8CB0");
+
+		const ct = api.encrypt(
+			kPrime,
+			pt,
+			plaintexts,
+			{ value: 0xc3315dbfn, widthInNibbles: 8 },
+			true,
+		);
+		expect(ct).toStrictEqual(
+			hex("FCBBACAA4F29182464F99DE41085266F480E863E487BAAF687B43ED1ECE0D623"),
+		);
+
+		const decrypted = api.decrypt(
+			kPrime,
+			ct,
+			plaintexts,
+			{ value: 0xc3315dbfn, widthInNibbles: 8 },
+			true,
+		);
+		expect(decrypted).toStrictEqual(pt);
+	});
 });
