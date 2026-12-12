@@ -81,6 +81,10 @@ export function deriveKeys(kPrime, plaintexts) {
  * @see Section 2.4.1, Algorithm 6
  */
 export function lrpCmac(kPrime, plaintexts, data) {
+	if (!Buffer.isBuffer(data)) {
+		throw new TypeError("`data` must be a Buffer.");
+	}
+
 	const { K1, K2 } = deriveKeys(kPrime, plaintexts);
 
 	const n = data.byteLength === 0 ? 1 : Math.ceil(data.byteLength / blockSize);
