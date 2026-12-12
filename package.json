@@ -1,6 +1,6 @@
 {
   "name": "@nikeee/lrp",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A pure Node.js implementation of Leakage Resilient Primitive (LRP) encryption according to AN12304.",
   "author": "Niklas Mollenhauer",
   "license": "MIT",
