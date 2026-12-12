@@ -5,7 +5,7 @@ npm install
 ```
 
 ```js
-import { decrypt, encrypt, generatePlaintexts, generateUpdatedKeys, lrpCmac } from "lrp";
+import { decrypt, encrypt, generatePlaintexts, generateUpdatedKeys, lrpCmac } from "@nikeee/lrp";
 
 const key = Buffer.from("E0C4935FF0C254CD2CEF8FDDC32460CF", "hex");
 const plaintexts = generatePlaintexts(key);
