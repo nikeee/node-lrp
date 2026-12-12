@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-slim
+    environment: production
 
     permissions:
       contents: read
