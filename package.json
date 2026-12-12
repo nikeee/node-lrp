@@ -12,6 +12,10 @@
     "lint": "biome lint ./src",
     "format": "biome format --write ./src && biome lint --write ./src && biome check --write ./src"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikeee/node-lrp.git"
+  },
   "keywords": [
     "lrp",
     "lricb",
